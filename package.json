@@ -1,0 +1,13 @@
+{
+  "name": "flipbook-lich-su-dang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flipbook - Báo cáo Lịch sử Đảng (Nhóm 14), triển khai bằng Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

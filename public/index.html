@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flipbook – Báo cáo Lịch sử Đảng (Nhóm 14)</title>
+<style>
+@page{size:auto;margin:0}
+:root{--bg:#e6e3dc;--fg:#2b2b2b;--bar:#f7f6f3;--line:#c9c5bb;--btn:#2f6f9f;--btnfg:#fff;--dis:.35;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d20;--fg:#e8e8e8;--bar:#26292d;--line:#3a3e44;--btn:#4a90c2;--btnfg:#0d1b26}}
+:root[data-theme="dark"]{--bg:#1b1d20;--fg:#e8e8e8;--bar:#26292d;--line:#3a3e44;--btn:#4a90c2;--btnfg:#0d1b26}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{height:100vh;height:100dvh;background:var(--bg);color:var(--fg);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 6px 2px}
+#shift{transition:transform .55s cubic-bezier(.4,0,.2,1);will-change:transform}
+#shadow{width:100%;height:100%;filter:drop-shadow(0 5px 12px rgba(0,0,0,.32))}
+#frame{width:100%;height:100%;clip-path:inset(0 0 0 0);transition:clip-path .55s cubic-bezier(.4,0,.2,1)}
+#shift[data-edge="cover"]{transform:translateX(-25%)}
+#shift[data-edge="cover"] #frame{clip-path:inset(0 0 0 50%)}
+#shift[data-edge="back"]{transform:translateX(25%)}
+#shift[data-edge="back"] #frame{clip-path:inset(0 50% 0 0)}
+#book{height:100%}
+#frame{touch-action:pan-x pan-y pinch-zoom}
+#bar{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;background:var(--bar);border-top:1px solid var(--line)}
+#bar button{flex:none;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:8px;background:var(--btn);color:var(--btnfg);cursor:pointer;padding:0}
+#bar button:disabled{opacity:var(--dis);cursor:default}
+#bar button:active:not(:disabled){transform:scale(.95)}
+#seek{flex:1 1 120px;min-width:60px;max-width:420px;accent-color:var(--btn);height:28px;margin:0 4px}
+#pgbox{flex:none;display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums;font-size:14px}
+#pg{width:3.2em;height:32px;text-align:center;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;padding:0;-moz-appearance:textfield}
+#pg::-webkit-outer-spin-button,#pg::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media (max-width:420px){#bar{gap:4px;padding:6px}#bar button{width:34px;height:34px}#seek{margin:0 2px}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="shift" data-edge=""><div id="shadow"><div id="frame"><div id="book"></div></div></div></div></div>
+<div id="bar">
+  <button id="first" aria-label="Trang đầu"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+  <button id="prev" aria-label="Trang trước"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15.5 5 8 12l7.5 7z"/></svg></button>
+  <input id="seek" type="range" min="1" value="1" aria-label="Thanh trượt trang">
+  <button id="next" aria-label="Trang sau"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.5 5 16 12l-7.5 7z"/></svg></button>
+  <button id="last" aria-label="Trang cuối"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 6h2v12h-2zM6 18V6l8.5 6z"/></svg></button>
+  <span id="pgbox"><input id="pg" type="number" inputmode="numeric" min="1" value="1" aria-label="Đến trang"><span id="tot">/ 1</span></span>
+</div>
+<script src="page-flip.js"></script>
+<script>
+(function(){
+  var PAGES=["pages/page-01.webp",
+    "pages/page-02.webp",
+    "pages/page-03.webp",
+    "pages/page-04.webp",
+    "pages/page-05.webp",
+    "pages/page-06.webp",
+    "pages/page-07.webp",
+    "pages/page-08.webp",
+    "pages/page-09.webp",
+    "pages/page-10.webp",
+    "pages/page-11.webp",
+    "pages/page-12.webp",
+    "pages/page-13.webp",
+    "pages/page-14.webp",
+    "pages/page-15.webp",
+    "pages/page-16.webp",
+    "pages/page-17.webp",
+    "pages/page-18.webp",
+    "pages/page-19.webp",
+    "pages/page-20.webp",
+    "pages/page-21.webp",
+    "pages/page-22.webp",
+    "pages/page-23.webp",
+    "pages/page-24.webp",
+    "pages/page-25.webp",
+    "pages/page-26.webp",
+    "pages/page-27.webp",
+    "pages/page-28.webp",
+    "pages/page-29.webp",
+    "pages/page-30.webp",
+    "pages/page-31.webp",
+    "pages/page-32.webp",
+    "pages/page-33.webp",
+    "pages/page-34.webp",
+    "pages/page-35.webp",
+    "pages/page-36.webp",
+    "pages/page-37.webp",
+    "pages/page-38.webp",
+    "pages/page-39.webp",
+    "pages/page-40.webp",
+    "pages/page-41.webp",
+    "pages/page-42.webp",
+    "pages/page-43.webp",
+    "pages/page-44.webp",
+    "pages/page-45.webp",
+    "pages/page-46.webp",
+    "pages/page-47.webp",
+    "pages/page-48.webp",
+    "pages/page-49.webp"];
+  var N=PAGES.length;
+  var stage=document.getElementById('stage'),shift=document.getElementById('shift'),
+      frame=document.getElementById('frame'),book=document.getElementById('book');
+  var seek=document.getElementById('seek'),pg=document.getElementById('pg'),tot=document.getElementById('tot');
+  var btn={first:document.getElementById('first'),prev:document.getElementById('prev'),next:document.getElementById('next'),last:document.getElementById('last')};
+  var MINW=340;               // chuyển 1 trang khi khung sách hẹp hơn 2 x MINW = 680 px
+  var ratio=550/778;          // rộng/cao một trang; sẽ lấy từ ảnh đầu tiên
+  var pf=null,busy=false;
+
+  function layout(){
+    var r=stage.getBoundingClientRect();
+    var cs=getComputedStyle(stage);
+    var aw=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    var ah=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    if(aw<=0||ah<=0)return;
+    var lw=Math.min(aw,2*ah*ratio,1800), w,h;
+    if(aw>=2*MINW && lw>=2*MINW){ w=lw; h=w/2/ratio; }
+    else { w=Math.min(aw,ah*ratio); h=w/ratio; if(w>=2*MINW-1){w=2*MINW-1;h=w/ratio;} }
+    w=Math.floor(w);h=Math.floor(h);
+    shift.style.width=w+'px';shift.style.height=h+'px';
+    if(pf){pf.update();edge();}
+  }
+
+  function edge(){
+    if(!pf||busy){shift.setAttribute('data-edge','');return;}
+    var e='';
+    if(pf.getOrientation()==='landscape'){
+      var i=pf.getCurrentPageIndex();
+      if(i===0)e='cover';
+      else if(i===N-1&&N%2===0)e='back';
+    }
+    shift.setAttribute('data-edge',e);
+  }
+
+  function hashPage(){var m=location.hash.match(/^#page-(\d+)$/);return m?parseInt(m[1],10):null;}
+
+  // Giải mã trước các trang lân cận để lật không bị khựng
+  var warmed={};
+  function warm(i){
+    for(var k=i-3;k<=i+5;k++){
+      if(k<0||k>=N||warmed[k])continue;
+      var im=new Image();im.src=PAGES[k];
+      if(im.decode)im.decode().catch(function(){});
+      warmed[k]=im;
+    }
+    for(var key in warmed){var kk=parseInt(key,10);if(kk<i-6||kk>i+8)delete warmed[key];}
+  }
+
+  function ui(){
+    var i=pf.getCurrentPageIndex(),step=pf.getOrientation()==='portrait'?1:2;
+    pg.value=i+1; seek.value=i+1; tot.textContent='/ '+N;
+    btn.first.disabled=btn.prev.disabled=(i<=0);
+    btn.next.disabled=btn.last.disabled=(i+step>=N);
+    try{history.replaceState(null,'','#page-'+(i+1));}catch(e){}
+    edge();
+    warm(i);
+  }
+
+  function start(){
+    seek.max=N;pg.max=N;
+    pf=new St.PageFlip(book,{
+      width:550,height:Math.round(550/ratio),size:'stretch',
+      minWidth:MINW,maxWidth:900,minHeight:150,maxHeight:1400,
+      maxShadowOpacity:0.4,showCover:true,flippingTime:700,
+      usePortrait:true,mobileScrollSupport:true,drawShadow:true
+    });
+    pf.loadFromImages(PAGES);window.__pf=pf;
+    pf.on('flip',ui);
+    pf.on('init',function(){var s=hashPage();if(s&&s>1)pf.turnToPage(Math.min(s,N)-1);ui();});
+    pf.on('changeOrientation',function(){layout();ui();});
+    pf.on('changeState',function(e){
+      var s=e.data;
+      if(s==='flipping'||s==='user_fold'){busy=true;edge();}
+      else if(s==='read'){busy=false;ui();}
+    });
+    layout();
+  }
+
+
+  // Chạm: 1 trang (điện thoại) -> vuốt ngang để lật; 2 trang -> góc trang để thư viện kéo cuộn góc, chỗ khác vuốt ngang (thư viện chỉ nhận cú vuốt dưới 250 ms)
+  var ts=null;
+  stage.addEventListener('touchstart',function(e){
+    ts=null;
+    if(!pf||e.touches.length!==1)return;
+    var t=e.touches[0],r=frame.getBoundingClientRect();
+    var rx=(t.clientX-r.left)/r.width,ry=(t.clientY-r.top)/r.height;
+    if(rx<0||rx>1||ry<0||ry>1)return;
+    var corner=pf.getOrientation()==='landscape'&&(rx<0.16||rx>0.84)&&(ry<0.18||ry>0.82);
+    if(corner)return;
+    ts={x:t.clientX,y:t.clientY,t:Date.now()};
+    e.stopPropagation();
+  },{capture:true,passive:true});
+  stage.addEventListener('touchmove',function(e){if(ts)e.stopPropagation();},{capture:true,passive:true});
+  stage.addEventListener('touchend',function(e){
+    if(!ts)return;
+    e.stopPropagation();
+    var t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y,dt=Date.now()-ts.t;ts=null;
+    if(Math.abs(dx)<40||Math.abs(dy)>Math.abs(dx)*0.8||dt>1500)return;
+    if(busy||pf.getState()!=='read')return;
+    if(dx<0)pf.flipNext();else pf.flipPrev();
+  },{capture:true,passive:true});
+
+  btn.first.onclick=function(){if(!busy)pf.flip(0);};
+  btn.last.onclick=function(){if(!busy)pf.flip(N-1);};
+  btn.prev.onclick=function(){pf.flipPrev();};
+  btn.next.onclick=function(){pf.flipNext();};
+  seek.addEventListener('input',function(){pf.turnToPage(parseInt(seek.value,10)-1);ui();});
+  function go(){var v=parseInt(pg.value,10);if(isNaN(v)||busy){ui();return;}v=Math.max(1,Math.min(N,v));if(v-1!==pf.getCurrentPageIndex())pf.flip(v-1);else ui();}
+  pg.addEventListener('keydown',function(e){if(e.key==='Enter'){pg.blur();}e.stopPropagation();});
+  pg.addEventListener('change',go);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft')pf.flipPrev();
+    if(e.key==='ArrowRight')pf.flipNext();
+  });
+  window.addEventListener('hashchange',function(){var s=hashPage();if(s&&pf&&s-1!==pf.getCurrentPageIndex())pf.turnToPage(Math.min(s,N)-1);ui();});
+  if(window.ResizeObserver){new ResizeObserver(function(){layout();}).observe(stage);}
+  else window.addEventListener('resize',layout);
+
+  var im=new Image();
+  im.onload=function(){if(im.naturalWidth&&im.naturalHeight)ratio=im.naturalWidth/im.naturalHeight;layout();start();};
+  im.onerror=function(){layout();start();};
+  im.src=PAGES[0];
+})();
+</script>
+</body>
+</html>
